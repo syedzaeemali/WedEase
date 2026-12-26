@@ -1,0 +1,27 @@
+
+@import "tailwindcss";
+
+:root {
+  --background: #faf8fc;
+  --foreground: #30243a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: #faf8fc;
+  color: #30243a;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+}
