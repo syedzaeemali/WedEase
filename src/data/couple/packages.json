@@ -1,0 +1,36 @@
+[
+  {
+    "id": "essential-celebration",
+    "name": "Essential Celebration",
+    "tagline": "The core details for a relaxed, well-planned celebration.",
+    "discountPercent": 10,
+    "services": [
+      { "category": "Venue", "description": "Marquee venue package", "listPrice": 350000 },
+      { "category": "Catering", "description": "Menu service for 100 guests", "listPrice": 250000 },
+      { "category": "Photography", "description": "Event photography coverage", "listPrice": 120000 }
+    ]
+  },
+  {
+    "id": "mehndi-memories",
+    "name": "Mehndi & Memories",
+    "tagline": "Colorful decor, dinner service, and a photographer for the evening.",
+    "discountPercent": 8,
+    "services": [
+      { "category": "Catering", "description": "Dinner service for 120 guests", "listPrice": 280000 },
+      { "category": "Decoration", "description": "Mehndi stage and table decor", "listPrice": 220000 },
+      { "category": "Photography", "description": "Mehndi event coverage", "listPrice": 150000 }
+    ]
+  },
+  {
+    "id": "wedding-weekend",
+    "name": "Wedding Weekend",
+    "tagline": "A coordinated venue, catering, decor, and photography bundle.",
+    "discountPercent": 12,
+    "services": [
+      { "category": "Venue", "description": "Main event venue package", "listPrice": 550000 },
+      { "category": "Catering", "description": "Wedding dinner for 180 guests", "listPrice": 450000 },
+      { "category": "Decoration", "description": "Stage and reception decor", "listPrice": 300000 },
+      { "category": "Photography", "description": "Two-event photo coverage", "listPrice": 225000 }
+    ]
+  }
+]

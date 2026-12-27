@@ -1,0 +1,136 @@
+"use client";
+
+import initialWorkspaceSeed from "../../data/couple/initial-workspace.json";
+import initialEngagementSeed from "../../data/couple/initial-engagement.json";
+import packageSeed from "../../data/couple/packages.json";
+import type { BundlePackage, CoupleEngagementState, VendorComplaintInput } from "./engagement-model";
+import { LocalStorageCoupleEngagementRepository } from "../../repositories/couple/local-storage-engagement-repository";
+import { CoupleEngagementService } from "../../services/couple/couple-engagement-service";
+import { LocalStorageCoupleWorkspaceRepository } from "../../repositories/couple/local-storage-workspace-repository";
+import { CouplePlanningService } from "../../services/couple/couple-planning-service";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  getBudgetUsage,
+  getGuestCounts,
+  getTaskProgress,
+  getTotalExpenses,
+  type CoupleWorkspaceState,
+  type GuestInput,
+  type WeddingEventInput,
+  type WeddingProfile,
+} from "./model";
+
+const seedWorkspace = initialWorkspaceSeed as CoupleWorkspaceState;
+const seedEngagement = initialEngagementSeed as CoupleEngagementState;
+const bundleCatalog = packageSeed as BundlePackage[];
+
+export function useCoupleWorkspace() {
+  const repository = useMemo(() => new LocalStorageCoupleWorkspaceRepository(seedWorkspace), []);
+  const service = useMemo(() => new CouplePlanningService(repository), [repository]);
+  const engagementRepository = useMemo(
+    () => new LocalStorageCoupleEngagementRepository(seedEngagement),
+    [],
+  );
+  const engagementService = useMemo(
+    () => new CoupleEngagementService(engagementRepository, bundleCatalog),
+    [engagementRepository],
+  );
+  const [workspace, setWorkspace] = useState<CoupleWorkspaceState>(() => structuredClone(seedWorkspace));
+  const [engagement, setEngagement] = useState<CoupleEngagementState>(() => structuredClone(seedEngagement));
+  const [isLoading, setIsLoading] = useState(true);
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    void Promise.allSettled([service.getWorkspace(), engagementService.getState()])
+      .then(([workspaceResult, engagementResult]) => {
+        if (!mounted) return;
+        const failures: string[] = [];
+        if (workspaceResult.status === "fulfilled") {
+          setWorkspace(workspaceResult.value);
+        } else {
+          failures.push(workspaceResult.reason instanceof Error ? workspaceResult.reason.message : "Wedding workspace data could not be loaded.");
+        }
+        if (engagementResult.status === "fulfilled") {
+          setEngagement(engagementResult.value);
+        } else {
+          failures.push(engagementResult.reason instanceof Error ? engagementResult.reason.message : "Package and complaint data could not be loaded.");
+        }
+        if (failures.length) setError(failures.join(" "));
+      })
+      .finally(() => { if (mounted) setIsLoading(false); });
+    return () => { mounted = false; };
+  }, [engagementService, service]);
+
+  const execute = useCallback(async (operation: () => Promise<CoupleWorkspaceState>): Promise<boolean> => {
+    setIsBusy(true);
+    setError(null);
+    try {
+      const updated = await operation();
+      setWorkspace(updated);
+      return true;
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "The change could not be saved.");
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
+  }, []);
+
+  const executeEngagement = useCallback(async (
+    operation: () => Promise<CoupleEngagementState>,
+  ): Promise<boolean> => {
+    setIsBusy(true);
+    setError(null);
+    try {
+      setEngagement(await operation());
+      return true;
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "The package or complaint could not be saved.");
+      return false;
+    } finally {
+      setIsBusy(false);
+    }
+  }, []);
+
+  const filteredTasks = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return query ? workspace.tasks.filter((task) => task.title.toLowerCase().includes(query)) : workspace.tasks;
+  }, [search, workspace.tasks]);
+  const taskProgress = getTaskProgress(workspace.tasks);
+  const guestCounts = getGuestCounts(workspace.guests);
+  const spent = getTotalExpenses(workspace.expenses);
+
+  return {
+    workspace,
+    engagement,
+    bundles: bundleCatalog,
+    isLoading,
+    isBusy,
+    error,
+    search,
+    setSearch,
+    filteredTasks,
+    completed: taskProgress.completed,
+    progress: taskProgress.percent,
+    spent,
+    confirmed: guestCounts.confirmed,
+    pending: guestCounts.pending,
+    declined: guestCounts.declined,
+    budgetUsage: getBudgetUsage(spent, workspace.budget),
+    saveProfile: (profile: WeddingProfile) => execute(() => service.updateWeddingProfile(profile)),
+    saveEvent: (event: WeddingEventInput, eventId?: string) => execute(() => service.saveEvent(event, eventId)),
+    deleteEvent: (eventId: string) => execute(() => service.deleteEvent(eventId)),
+    saveGuest: (guest: GuestInput, guestId?: string) => execute(() => service.saveGuest(guest, guestId)),
+    deleteGuest: (guestId: string) => execute(() => service.deleteGuest(guestId)),
+    addTask: (title: string) => execute(() => service.addTask(title)),
+    toggleTask: (taskId: string) => execute(() => service.toggleTask(taskId)),
+    deleteTask: (taskId: string) => execute(() => service.deleteTask(taskId)),
+    updateBudget: (amount: number) => execute(() => service.updateBudget(amount)),
+    updateExpense: (expenseId: string, amount: number) => execute(() => service.updateExpense(expenseId, amount)),
+    selectBundle: (bundleId: string | null) => executeEngagement(() => engagementService.selectBundle(bundleId)),
+    fileComplaint: (input: VendorComplaintInput) => executeEngagement(() => engagementService.fileComplaint(input)),
+  };
+}
