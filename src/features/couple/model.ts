@@ -14,7 +14,22 @@ export type WorkspaceSection = (typeof navigation)[number]["name"];
 export type GuestStatus = "Pending" | "Confirmed" | "Declined";
 export type MealPreference = "standard" | "vegetarian" | "vegan" | "halal";
 
-export type Task = { id: string; title: string; done: boolean };
+export type TaskStatus = "Open" | "In Progress" | "Blocked" | "Done";
+export type Task = {
+  id: string;
+  title: string;
+  done: boolean;
+  status?: TaskStatus;
+  eventId?: string | null;
+  deadline?: string | null;
+  dependencyIds?: string[];
+  templateId?: string | null;
+};
+export type TaskDetails = {
+  eventId?: string | null;
+  deadline?: string | null;
+  dependencyIds?: string[];
+};
 export type WeddingProfile = {
   weddingName: string;
   coupleNames: string;
@@ -45,7 +60,7 @@ export type Guest = {
   mealPreferences: MealSelection[];
 };
 export type GuestInput = Omit<Guest, "id">;
-export type Expense = { id: string; name: string; amount: number; color: string };
+export type Expense = { id: string; name: string; amount: number; budget: number; color: string };
 export type CoupleWorkspaceState = {
   profile: WeddingProfile;
   budget: number;
@@ -65,6 +80,14 @@ export function getTaskProgress(tasks: Task[]): { completed: number; percent: nu
   return { completed, percent: tasks.length ? Math.round((completed / tasks.length) * 100) : 0 };
 }
 
+export function getTaskStatus(task: Task, tasks: Task[]): TaskStatus {
+  if (task.done || task.status === "Done") return "Done";
+  if ((task.dependencyIds ?? []).some((dependencyId) => !tasks.find((item) => item.id === dependencyId)?.done)) {
+    return "Blocked";
+  }
+  return task.status === "In Progress" ? "In Progress" : "Open";
+}
+
 export function getGuestCounts(guests: Guest[]): { confirmed: number; pending: number; declined: number } {
   return {
     confirmed: guests.filter((guest) => guest.status === "Confirmed").length,
@@ -75,6 +98,14 @@ export function getGuestCounts(guests: Guest[]): { confirmed: number; pending: n
 
 export function getTotalExpenses(expenses: Expense[]): number {
   return expenses.reduce((total, expense) => total + expense.amount, 0);
+}
+
+export function getBudgetCategories(expenses: Expense[]) {
+  return expenses.map((expense) => ({
+    ...expense,
+    remaining: expense.budget - expense.amount,
+    isOverBudget: expense.amount > expense.budget,
+  }));
 }
 
 export function getBudgetUsage(spent: number, budget: number): number {

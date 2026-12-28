@@ -4,8 +4,8 @@ import type {
   ComplaintCategory,
   VendorComplaint,
   VendorComplaintInput,
-} from "../../features/couple/engagement-model";
-import type { CoupleEngagementRepository } from "../../repositories/couple/local-storage-engagement-repository";
+} from "../../features/couple/engagement-model.ts";
+import type { CoupleEngagementRepository } from "../../repositories/couple/local-storage-engagement-repository.ts";
 
 const complaintCategories: ComplaintCategory[] = [
   "Service quality",

@@ -66,6 +66,9 @@ packages.json → bundle catalog; initial-engagement.json → first-use state
 - Bundle price math is a pure domain calculation: add listed service prices, calculate the configured percentage discount, then subtract the discount. Components render the result but do not own pricing rules.
 - Complaint submission validates the vendor name, category, and description in the service. A new complaint starts as `Open`, stores its submission time, and is listed for the couple. Admin review/status updates are not claimed until the Admin integration exists.
 - The package catalog is demo seed data. Selecting a package saves a preferred bundle only; it does not reserve vendors or create a booking/payment.
+- Vendor listings and rates are illustrative static data. Estimates are comparisons only and do not establish vendor availability or a booking.
+- Wedding profile editing manages one active workspace. Creating and switching among multiple independent weddings needs a multi-workspace data model and migration UI and is not implemented.
+- The task view shows upcoming and overdue deadlines in the app. It does not send notifications while the app is closed.
 
 ## Patterns currently implemented
 
@@ -74,12 +77,16 @@ packages.json → bundle catalog; initial-engagement.json → first-use state
 | Repository Pattern | `CoupleWorkspaceRepository` and `LocalStorageCoupleWorkspaceRepository` | Storage operations are hidden behind a contract. |
 | Service Layer Pattern | `CouplePlanningService` | Business validation is kept out of view components. |
 | Dependency Injection | `useCoupleWorkspace` constructs the service with a repository; tests inject an in-memory repository | The service depends on the repository interface, not the browser storage class. |
+| Factory Method | `TaskTemplateFactory` | An event template creates tasks with generated IDs, deadlines, and prerequisites. |
+| State | `TaskLifecycle` and task state classes | Allowed task transitions depend on current state and prerequisite status. |
+| Strategy | `VendorPricingStrategyRegistry` (flat, per-guest, per-hour) | Vendor estimates vary by pricing model without pricing branches in the UI. |
+| Composite | `BundlePriceComposite` and `ServicePriceLeaf` | A package totals child service prices through the same price-component contract. |
 | App Router and Server/Client composition | `src/app/couple/page.tsx` imports a client feature | Framework route composition, not a GoF pattern. |
 | Component composition and custom hook | Couple feature components and `useCoupleWorkspace` | React organization techniques, not counted as GoF patterns. |
 
-The assignment asks for at least six design patterns across at least two pattern families. This feature currently demonstrates three architectural patterns above. Do not present App Router, custom hooks, or component composition as additional GoF patterns. The six-pattern requirement still needs an agreed, justified team-wide plan; patterns should only be added where a real workflow needs them.
+The Couple feature demonstrates six named patterns across creational, structural, and behavioral families: Repository, Service Layer, Factory Method, Composite, State, and Strategy. Dependency Injection is also used as an architectural technique. App Router, custom hooks, and component composition are not counted as GoF patterns. Composite is a small package/service tree; explain that scope clearly in a viva.
 
-The new bundle and complaint feature does not add extra named patterns just to reach the assignment count. Its new repository contract and service layer reuse the existing architectural patterns because those boundaries solve the real persistence and business-rule problems here. The percentage calculation is a pure function, not a Strategy pattern: there is one configured discount formula and no interchangeable discount policies yet.
+Vendor estimates use Strategy because the catalog contains interchangeable flat, per-guest, and per-hour rates. Bundle totals use Composite because each package groups service price leaves through a common price-component contract.
 
 ## SOLID and related principles
 
