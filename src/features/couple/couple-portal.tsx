@@ -9,23 +9,19 @@ import { GuestManager } from "./components/guest-manager";
 import { Panel, MetricCard } from "@/components/ui/panel";
 import { WeddingProfileForm } from "./components/wedding-profile-form";
 import { VendorServicesManager } from "./components/vendor-services-manager";
+import { BudgetManager } from "./components/budget-manager";
+import { TaskManager } from "./components/task-manager";
 
 export default function CouplePortal() {
   const {
-    workspace, engagement, bundles, isLoading, isBusy, error, search, setSearch, filteredTasks,
-    completed, progress, spent, confirmed, pending, budgetUsage,
+    workspace, engagement, bundles, taskTemplates, searchVendors, isLoading, isBusy, error, search, setSearch, filteredTasks,
+    completed, progress, spent, confirmed, pending, budgetUsage, remainingBudget,
     saveProfile, saveEvent, deleteEvent, saveGuest, deleteGuest,
-    addTask, toggleTask, deleteTask, updateBudget, updateExpense,
+    addTask, transitionTask, deleteTask, updateBudget, updateExpense, updateExpenseBudget, applyTaskTemplate,
     selectBundle, fileComplaint,
   } = useCoupleWorkspace();
   const [active, setActive] = useState<WorkspaceSection>("Dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [newTask, setNewTask] = useState("");
-
-  async function submitTask() {
-    const saved = await addTask(newTask);
-    if (saved) setNewTask("");
-  }
 
   function dashboard() {
     return (
@@ -58,7 +54,7 @@ export default function CouplePortal() {
             <div className="mt-5 space-y-3">
               {workspace.tasks.slice(0, 5).map((task) => (
                 <label key={task.id} className="flex items-center gap-3 text-sm">
-                  <input type="checkbox" checked={task.done} onChange={() => void toggleTask(task.id)} className="h-4 w-4 accent-[#8951A3]" />
+                  <input type="checkbox" checked={task.done} disabled={!task.done && task.dependencyIds?.some((dependencyId) => !workspace.tasks.find((item) => item.id === dependencyId)?.done)} onChange={() => void transitionTask(task.id, task.done ? "reopen" : "complete")} className="h-4 w-4 accent-[#8951A3] disabled:opacity-40" />
                   <span className={task.done ? "text-gray-400 line-through" : ""}>{task.title}</span>
                 </label>
               ))}
@@ -87,6 +83,7 @@ export default function CouplePortal() {
             <button onClick={() => setActive("Budget & Expenses")} className="mt-5 text-sm font-bold text-[#8951A3]">Manage budget →</button>
           </Panel>
         </section>
+        {remainingBudget < 0 && <p role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800">Wedding expenses are {formatMoney(Math.abs(remainingBudget))} over the total budget.</p>}
         <section className="mt-6 grid gap-5 lg:grid-cols-2">
           <Panel title="Guest RSVP Summary">
             <p className="text-sm">{confirmed} confirmed · {pending} pending · {workspace.guests.length} total</p>
@@ -109,46 +106,37 @@ export default function CouplePortal() {
       <VendorServicesManager
         bundles={bundles}
         engagement={engagement}
+        events={workspace.events}
         isBusy={isBusy}
+        onSearchVendors={searchVendors}
         onSelectBundle={selectBundle}
         onFileComplaint={fileComplaint}
       />
     );
     if (active === "Tasks & Checklist") return (
-      <Panel title="Wedding Checklist">
-        <p className="text-sm text-gray-500">{completed} of {workspace.tasks.length} tasks completed</p>
-        <form onSubmit={(event) => { event.preventDefault(); void submitTask(); }} className="my-5 flex gap-2">
-          <input aria-label="Task name" value={newTask} onChange={(event) => setNewTask(event.target.value)} placeholder="Write a new task" className="min-w-0 flex-1 rounded-xl border p-3" />
-          <button disabled={isBusy} className="rounded-xl bg-[#51265F] px-5 text-white disabled:opacity-60">Add</button>
-        </form>
-        {filteredTasks.map((task) => (
-          <div key={task.id} className="flex items-center justify-between gap-3 border-b py-4">
-            <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" checked={task.done} onChange={() => void toggleTask(task.id)} className="h-4 w-4 accent-[#8951A3]" />
-              <span className={task.done ? "line-through text-gray-400" : ""}>{task.title}</span>
-            </label>
-            <button onClick={() => void deleteTask(task.id)} className="text-sm text-rose-500">Delete</button>
-          </div>
-        ))}
-      </Panel>
+      <TaskManager
+        tasks={filteredTasks}
+        events={workspace.events}
+        templates={taskTemplates}
+        isBusy={isBusy}
+        onAddTask={addTask}
+        onApplyTemplate={applyTaskTemplate}
+        onTransitionTask={transitionTask}
+        onDeleteTask={deleteTask}
+      />
     );
     if (active === "Budget & Expenses") return (
-      <Panel title="Budget & Expenses">
-        <label className="grid gap-1 text-sm font-medium">Total wedding budget (Rs.)
-          <input type="number" min={0} value={workspace.budget} onChange={(event) => void updateBudget(Number(event.target.value))} className="mt-2 w-full rounded-xl border p-3" />
-        </label>
-        <h4 className="mt-6 text-2xl font-bold">{formatMoney(spent)}</h4>
-        <p className="text-sm text-gray-500">Total recorded expenses</p>
-        {workspace.expenses.map((expense) => (
-          <label key={expense.id} className="mt-5 flex items-center justify-between gap-3 border-b pb-3 text-sm">
-            <span>{expense.name}</span>
-            <input aria-label={`${expense.name} expenses in rupees`} type="number" min={0} value={expense.amount} onChange={(event) => void updateExpense(expense.id, Number(event.target.value))} className="w-36 rounded-lg border p-2 text-right" />
-          </label>
-        ))}
-      </Panel>
+      <BudgetManager
+        budget={workspace.budget}
+        spent={spent}
+        expenses={workspace.expenses}
+        isBusy={isBusy}
+        onUpdateBudget={updateBudget}
+        onUpdateExpense={updateExpense}
+        onUpdateExpenseBudget={updateExpenseBudget}
+      />
     );
     const descriptions: Partial<Record<WorkspaceSection, string>> = {
-      "Vendors & Services": "Vendor discovery and comparison will connect to Aiman's module.",
       Bookings: "Booking requests and quotations will connect to the shared booking workflow.",
       Documents: "Wedding document management is not implemented yet.",
     };

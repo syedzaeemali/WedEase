@@ -5,18 +5,17 @@ import type {
   MealPreference,
   MealSelection,
   Task,
+  TaskDetails,
   WeddingEvent,
   WeddingEventInput,
   WeddingProfile,
-} from "../../features/couple/model";
-import type { CoupleWorkspaceRepository } from "../../repositories/couple/local-storage-workspace-repository";
-
-export class PlanningValidationError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "PlanningValidationError";
-  }
-}
+} from "../../features/couple/model.ts";
+import type { CoupleWorkspaceRepository } from "../../repositories/couple/local-storage-workspace-repository.ts";
+import { getTaskStatus } from "../../features/couple/model.ts";
+import { PlanningValidationError } from "./planning-errors.ts";
+import { TaskLifecycle, type TaskAction } from "./task-lifecycle.ts";
+import { TaskTemplateFactory, type TaskTemplate } from "./task-template-factory.ts";
+export { PlanningValidationError } from "./planning-errors.ts";
 
 type IdFactory = () => string;
 type DelayProvider = () => Promise<void>;
@@ -79,15 +78,21 @@ export class CouplePlanningService {
   private readonly repository: CoupleWorkspaceRepository;
   private readonly createId: IdFactory;
   private readonly simulateLatency: DelayProvider;
+  private readonly taskTemplateFactory: TaskTemplateFactory;
+  private readonly taskLifecycle: TaskLifecycle;
 
   constructor(
     repository: CoupleWorkspaceRepository,
     createId: IdFactory = () => crypto.randomUUID(),
     simulateLatency: DelayProvider = () => new Promise((resolve) => setTimeout(resolve, 120)),
+    taskTemplateFactory: TaskTemplateFactory = new TaskTemplateFactory(),
+    taskLifecycle: TaskLifecycle = new TaskLifecycle(),
   ) {
     this.repository = repository;
     this.createId = createId;
     this.simulateLatency = simulateLatency;
+    this.taskTemplateFactory = taskTemplateFactory;
+    this.taskLifecycle = taskLifecycle;
   }
 
   async getWorkspace(): Promise<CoupleWorkspaceState> {
@@ -211,29 +216,101 @@ export class CouplePlanningService {
     });
   }
 
-  async addTask(title: string): Promise<CoupleWorkspaceState> {
+  async addTask(title: string, details: TaskDetails = {}): Promise<CoupleWorkspaceState> {
     const normalized = requiredText(title, "Task name");
     return this.change((workspace) => {
-      const task: Task = { id: this.createId(), title: normalized, done: false };
+      const eventId = details.eventId ?? null;
+      if (eventId && !workspace.events.some((event) => event.id === eventId)) {
+        throw new PlanningValidationError("Select an event that still exists.");
+      }
+      const deadline = details.deadline ? validDate(details.deadline, "Task deadline") : null;
+      const dependencyIds = [...new Set(details.dependencyIds ?? [])];
+      if (dependencyIds.some((id) => !workspace.tasks.some((task) => task.id === id))) {
+        throw new PlanningValidationError("A task dependency no longer exists.");
+      }
+      const task: Task = {
+        id: this.createId(),
+        title: normalized,
+        done: false,
+        status: "Open",
+        eventId,
+        deadline,
+        dependencyIds,
+        templateId: null,
+      };
       workspace.tasks = [...workspace.tasks, task];
     });
   }
 
-  async toggleTask(taskId: string): Promise<CoupleWorkspaceState> {
+  async applyTaskTemplate(eventId: string, templates: TaskTemplate[]): Promise<CoupleWorkspaceState> {
     return this.change((workspace) => {
-      workspace.tasks = workspace.tasks.map((task) => task.id === taskId ? { ...task, done: !task.done } : task);
+      const event = workspace.events.find((item) => item.id === eventId);
+      if (!event) throw new PlanningValidationError("The selected event no longer exists.");
+      const template = templates.find((item) => item.eventType.toLowerCase() === event.name.trim().toLowerCase());
+      if (!template) throw new PlanningValidationError(`No task template is available for ${event.name} yet.`);
+      if (workspace.tasks.some((task) => task.eventId === eventId && task.templateId)) {
+        throw new PlanningValidationError(`${event.name} already has tasks from a template.`);
+      }
+      const tasks = this.taskTemplateFactory.create(event, template, this.createId);
+      workspace.tasks = [...workspace.tasks, ...tasks];
     });
+  }
+
+  async transitionTask(taskId: string, action: TaskAction): Promise<CoupleWorkspaceState> {
+    return this.change((workspace) => {
+      const task = workspace.tasks.find((item) => item.id === taskId);
+      if (!task) throw new PlanningValidationError("The task no longer exists.");
+      const currentStatus = getTaskStatus(task, workspace.tasks);
+      const nextStatus = this.taskLifecycle.transition(currentStatus, action);
+      if (nextStatus === "Open" && workspace.tasks.some((item) =>
+        item.dependencyIds?.includes(taskId) && (item.done || item.status === "In Progress"))) {
+        throw new PlanningValidationError("Reopen dependent tasks before reopening this task.");
+      }
+      workspace.tasks = workspace.tasks.map((item) => item.id === taskId
+        ? { ...item, status: nextStatus, done: nextStatus === "Done" }
+        : item);
+    });
+  }
+
+  async startTask(taskId: string): Promise<CoupleWorkspaceState> {
+    return this.transitionTask(taskId, "start");
+  }
+
+  async toggleTask(taskId: string): Promise<CoupleWorkspaceState> {
+    const workspace = await this.repository.load();
+    const task = workspace.tasks.find((item) => item.id === taskId);
+    if (!task) throw new PlanningValidationError("The task no longer exists.");
+    return this.transitionTask(taskId, task.done ? "reopen" : "complete");
   }
 
   async deleteTask(taskId: string): Promise<CoupleWorkspaceState> {
     return this.change((workspace) => {
       workspace.tasks = workspace.tasks.filter((task) => task.id !== taskId);
+      workspace.tasks = workspace.tasks.map((task) => ({
+        ...task,
+        dependencyIds: (task.dependencyIds ?? []).filter((dependencyId) => dependencyId !== taskId),
+      }));
     });
   }
 
   async updateBudget(amount: number): Promise<CoupleWorkspaceState> {
     const validAmount = nonNegativeInteger(amount, "Wedding budget", true);
-    return this.change((workspace) => { workspace.budget = validAmount; });
+    return this.change((workspace) => {
+      workspace.budget = validAmount;
+      if (workspace.expenses.length === 0) return;
+      const totalAllocation = workspace.expenses.reduce((sum, expense) => sum + expense.budget, 0);
+      let allocated = 0;
+      workspace.expenses = workspace.expenses.map((expense, index) => {
+        const isLast = index === workspace.expenses.length - 1;
+        const nextBudget = isLast
+          ? validAmount - allocated
+          : totalAllocation > 0
+            ? Math.round(validAmount * (expense.budget / totalAllocation))
+            : Math.floor(validAmount / workspace.expenses.length);
+        allocated += nextBudget;
+        return { ...expense, budget: nextBudget };
+      });
+    });
   }
 
   async updateExpense(expenseId: string, amount: number): Promise<CoupleWorkspaceState> {
@@ -245,6 +322,19 @@ export class CouplePlanningService {
       workspace.expenses = workspace.expenses.map((expense) => expense.id === expenseId
         ? { ...expense, amount: validAmount }
         : expense);
+    });
+  }
+
+  async updateExpenseBudget(expenseId: string, amount: number): Promise<CoupleWorkspaceState> {
+    const validAmount = nonNegativeInteger(amount, "Category budget", true);
+    return this.change((workspace) => {
+      if (!workspace.expenses.some((expense) => expense.id === expenseId)) {
+        throw new PlanningValidationError("The expense category no longer exists.");
+      }
+      workspace.expenses = workspace.expenses.map((expense) => expense.id === expenseId
+        ? { ...expense, budget: validAmount }
+        : expense);
+      workspace.budget = workspace.expenses.reduce((total, expense) => total + expense.budget, 0);
     });
   }
 
