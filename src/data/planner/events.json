@@ -1,0 +1,4 @@
+[
+  {"id":"event-demo-1","plannerId":"user-planner-sana","clientId":"client-demo-1","coupleId":"user-couple-ayesha","name":"Mehndi","date":"2027-04-26","venue":"Garden Marquee","city":"Lahore","status":"planning"},
+  {"id":"event-demo-2","plannerId":"user-planner-sana","clientId":"client-demo-1","coupleId":"user-couple-ayesha","name":"Wedding","date":"2027-04-27","venue":"Garden Marquee","city":"Lahore","status":"confirmed"}
+]
