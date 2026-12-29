@@ -18,7 +18,7 @@ function makeWorkspace(): CoupleWorkspaceState {
     tasks: [],
     events: [{ ...event, id: "event-wedding" }],
     guests: [],
-    expenses: [{ id: "expense-catering", name: "Catering", amount: 0, color: "#D8AE6B" }],
+    expenses: [{ id: "expense-catering", name: "Catering", amount: 0, budget: 1000000, color: "#D8AE6B" }],
   };
 }
 
@@ -201,4 +201,46 @@ test("event edits cannot invalidate existing guest or table assignments", async 
     name: "Wedding", date: "2027-04-27", venue: "Garden Hall", city: "Lahore",
     guestCapacity: 2, tableCount: 1, seatsPerTable: 2, budget: 500000, color: "#8951A3",
   }, "event-wedding"), /Move guests from tables above 1/);
+});
+
+test("category budget changes recalculate the wedding budget and preserve exact totals", async () => {
+  const workspace = makeWorkspace();
+  workspace.expenses.push({ id: "expense-other", name: "Others", amount: 0, budget: 0, color: "#D6B9A2" });
+  const { service } = makeService(workspace);
+  const resized = await service.updateBudget(555555);
+  assert.equal(resized.budget, 555555);
+  assert.equal(resized.expenses.reduce((total, expense) => total + expense.budget, 0), 555555);
+  const categoryUpdated = await service.updateExpenseBudget("expense-other", 45000);
+  assert.equal(categoryUpdated.budget, categoryUpdated.expenses.reduce((total, expense) => total + expense.budget, 0));
+  assert.equal(categoryUpdated.expenses.find((expense) => expense.id === "expense-other")?.budget, 45000);
+});
+
+test("task dependencies block work until prerequisites are done", async () => {
+  const { service } = makeService();
+  const first = await service.addTask("Confirm venue");
+  const prerequisiteId = first.tasks[0].id;
+  const second = await service.addTask("Confirm vendor schedule", { eventId: "event-wedding", dependencyIds: [prerequisiteId] });
+  const dependentId = second.tasks[1].id;
+  await assert.rejects(service.startTask(dependentId), /Complete this task's dependencies/);
+  const afterPrerequisite = await service.transitionTask(prerequisiteId, "complete");
+  assert.equal(afterPrerequisite.tasks.find((task) => task.id === dependentId)?.status, "Open");
+  const started = await service.startTask(dependentId);
+  assert.equal(started.tasks.find((task) => task.id === dependentId)?.status, "In Progress");
+});
+
+test("event task factory creates date-offset tasks and rejects reapplying a template", async () => {
+  const { service } = makeService();
+  const template = {
+    eventType: "Wedding",
+    tasks: [
+      { templateId: "confirm-venue", title: "Confirm venue", daysBeforeEvent: 30, dependsOnTemplateIds: [] },
+      { templateId: "final-count", title: "Send final count", daysBeforeEvent: 7, dependsOnTemplateIds: ["confirm-venue"] },
+    ],
+  };
+  const workspace = await service.applyTaskTemplate("event-wedding", [template]);
+  const created = workspace.tasks.filter((task) => task.eventId === "event-wedding");
+  assert.equal(created.length, 2);
+  assert.equal(created[0].deadline, "2027-03-28");
+  assert.deepEqual(created[1].dependencyIds, [created[0].id]);
+  await assert.rejects(service.applyTaskTemplate("event-wedding", [template]), /already has tasks from a template/);
 });

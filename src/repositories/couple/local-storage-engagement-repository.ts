@@ -1,4 +1,4 @@
-import type { CoupleEngagementState, ComplaintCategory, ComplaintStatus } from "../../features/couple/engagement-model";
+import type { CoupleEngagementState, ComplaintCategory, ComplaintStatus } from "../../features/couple/engagement-model.ts";
 
 export const COUPLE_ENGAGEMENT_STORAGE_KEY = "wedease.couple-engagement.v1";
 

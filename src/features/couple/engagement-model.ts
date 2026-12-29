@@ -18,6 +18,34 @@ export type BundlePriceSummary = {
   totalPrice: number;
 };
 
+interface PriceComponent {
+  getPrice(): number;
+}
+
+class ServicePriceLeaf implements PriceComponent {
+  private readonly service: BundleServiceLine;
+
+  constructor(service: BundleServiceLine) {
+    this.service = service;
+  }
+
+  getPrice(): number {
+    return this.service.listPrice;
+  }
+}
+
+class BundlePriceComposite implements PriceComponent {
+  private readonly children: PriceComponent[];
+
+  constructor(children: PriceComponent[]) {
+    this.children = children;
+  }
+
+  getPrice(): number {
+    return this.children.reduce((total, child) => total + child.getPrice(), 0);
+  }
+}
+
 export type ComplaintCategory =
   | "Service quality"
   | "Billing or payment"
@@ -50,7 +78,8 @@ export const emptyCoupleEngagementState: CoupleEngagementState = {
 };
 
 export function getBundlePriceSummary(bundle: BundlePackage): BundlePriceSummary {
-  const listPrice = bundle.services.reduce((total, service) => total + service.listPrice, 0);
+  const packagePrice = new BundlePriceComposite(bundle.services.map((service) => new ServicePriceLeaf(service)));
+  const listPrice = packagePrice.getPrice();
   const discountAmount = Math.round((listPrice * bundle.discountPercent) / 100);
   return { listPrice, discountAmount, totalPrice: listPrice - discountAmount };
 }
