@@ -1,6 +1,8 @@
 # WedEase
 
-WedEase is a frontend-only wedding planning workspace built with Next.js App Router, React, TypeScript, and Tailwind CSS.
+WedEase is a wedding planning web app with four portals: Couple, Vendor, Planner and Admin. It is built with Next.js App Router, React, TypeScript and Tailwind CSS.
+
+This is a frontend-only prototype. There is no server or database: records are saved in the browser.
 
 ## Run locally
 
@@ -9,15 +11,29 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`; the home route redirects to `/couple`.
+Open `http://localhost:3000`. The home page opens the sign-in page.
 
-## Data and scope
+## Demo accounts
 
-The app starts from [JSON seed data](src/data/couple/initial-workspace.json) and saves changes in browser localStorage. No external database is used. Saved data is local to one browser and does not sync between devices.
+These accounts are only for the local demo. Every account uses the password `WedEase-demo-1`.
 
-The Couple Portal supports wedding profile editing, event management, guest/RSVP management, event attendance, seating validation, meal preferences, and confirmed catering counts. It also includes seeded discounted package selection and local vendor complaint filing. Package selection is a saved preference, not a booking; complaint filing is saved locally with an Open status and is not yet connected to the Admin portal. Vendor search, quotations, bookings, payments, and documents remain team integration work.
+| Role | Email | What it shows |
+| --- | --- | --- |
+| Couple | `couple-ayesha@wedease.example` | Sample wedding, bookings and tasks |
+| Couple | `couple-hina@wedease.example` | Empty wedding plan (empty states) |
+| Vendor | `wildflower@wedease.example` | Services, packages and booking requests |
+| Vendor | `noor@wedease.example` | A second vendor, to show data isolation |
+| Planner | `planner-sana@wedease.example` | One client with events and tasks |
+| Planner | `planner-bilal@wedease.example` | No clients (empty states) |
+| Admin | `admin@wedease.example` | Users, vendors, reports and audit log |
 
-The Vendor Portal at `/vendor` supports business profile editing and adding, editing, hiding, and deleting priced services. It starts from [vendor seed data](src/data/vendor/initial-workspace.json). Vendor services are not yet shown in the Couple Portal, and booking requests are a placeholder.
+The session belongs to one browser tab, so you can sign in as a couple in one tab and as a vendor in another. **Reset demo data** on the sign-in page restores the sample records.
+
+## Demo flow
+
+1. Sign in as the couple, open **Vendors**, choose Wildflower Event Decor and send a booking request.
+2. In a second tab, sign in as the vendor, open **Bookings** and accept the request.
+3. The couple's **My Bookings** page shows the new status without a refresh.
 
 ## Checks
 
@@ -25,6 +41,21 @@ The Vendor Portal at `/vendor` supports business profile editing and adding, edi
 npm run lint
 npx tsc --noEmit
 npm test
+npm run build
 ```
 
-See [docs/architecture.md](docs/architecture.md) for architecture boundaries, pattern/SOLID evidence, and limitations.
+## Documentation
+
+- [Architecture overview](docs/architecture.md)
+- Portals: [Couple](docs/architecture/couple-architecture.md), [Vendor](docs/architecture/vendor-architecture.md), [Planner, Admin and authentication](docs/architecture/planner-admin-auth-architecture.md)
+- [SOLID principles](docs/architecture/solid-principles.md) and [design patterns](docs/architecture/design-patterns.md)
+- [Design system](docs/architecture/design-system.md)
+- [Shared contracts and booking flow](docs/integration/vendor-integration.md)
+- [Vendor tests](docs/testing/vendor-testing.md) and [project tests](docs/testing/project-testing.md)
+- [File ownership and how to push](docs/team/file-ownership.md)
+
+## Limits
+
+- Data stays in one browser. It does not sync to other browsers or devices.
+- Sign-in runs in the browser, so it demonstrates roles but does not protect real data.
+- WedEase does not take payments or send email, SMS or push notifications.
