@@ -17,6 +17,8 @@ The app starts from [JSON seed data](src/data/couple/initial-workspace.json) and
 
 The Couple Portal supports wedding profile editing, event management, guest/RSVP management, event attendance, seating validation, meal preferences, and confirmed catering counts. It also includes seeded discounted package selection and local vendor complaint filing. Package selection is a saved preference, not a booking; complaint filing is saved locally with an Open status and is not yet connected to the Admin portal. Vendor search, quotations, bookings, payments, and documents remain team integration work.
 
+The Vendor Portal at `/vendor` supports business profile editing and adding, editing, hiding, and deleting priced services. It starts from [vendor seed data](src/data/vendor/initial-workspace.json). Vendor services are not yet shown in the Couple Portal, and booking requests are a placeholder.
+
 ## Checks
 
 ```bash

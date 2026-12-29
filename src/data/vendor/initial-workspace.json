@@ -1,0 +1,36 @@
+{
+  "profile": {
+    "businessName": "Sample Decor Studio",
+    "category": "Decoration",
+    "city": "Lahore",
+    "phone": "",
+    "email": "",
+    "description": "Stage, floral, and table decor for mehndi, barat, and walima events."
+  },
+  "services": [
+    {
+      "id": "service-mehndi-stage",
+      "name": "Mehndi stage decor",
+      "description": "Marigold stage backdrop with seating and lighting.",
+      "price": 120000,
+      "unit": "per event",
+      "isActive": true
+    },
+    {
+      "id": "service-table-setting",
+      "name": "Table setting",
+      "description": "Linen, centerpiece, and place setting.",
+      "price": 450,
+      "unit": "per guest",
+      "isActive": true
+    },
+    {
+      "id": "service-car-decor",
+      "name": "Wedding car decor",
+      "description": "Fresh flower decoration for one car.",
+      "price": 15000,
+      "unit": "per event",
+      "isActive": false
+    }
+  ]
+}

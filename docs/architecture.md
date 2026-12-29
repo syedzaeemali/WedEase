@@ -109,6 +109,16 @@ We should describe SOLID as demonstrated in this feature, not claim every SOLID 
 - Seeded package prices are illustrative local data. Selection is not a vendor booking, price quote, or payment commitment.
 - Authentication, role guards, vendor integration, quotations, and payments remain team integration work.
 
+## Vendor Portal
+
+`/vendor` follows the same boundaries as the Couple feature: `VendorPortal` → `useVendorWorkspace` → `VendorWorkspaceService` → `VendorWorkspaceRepository` → `LocalStorageVendorWorkspaceRepository`.
+
+- `src/features/vendor/` holds the domain model, hook, and profile/service views.
+- `src/services/vendor/vendor-workspace-service.ts` validates profile contact details and services: whole-rupee prices above zero and unique service names.
+- `src/repositories/vendor/local-storage-vendor-repository.ts` saves under `wedease.vendor-workspace.v1`, separate from the couple keys.
+- `src/data/vendor/initial-workspace.json` is illustrative first-use data for one vendor.
+- Hidden services are only marked as hidden. Showing active services to couples, booking requests, quotations, and vendor sign-in remain integration work.
+
 ## Tests
 
 The built-in Node test runner covers profile validation, event/table constraints, guest updates and event cleanup, catering counts, and localStorage repository behavior. UI accessibility and full browser workflow coverage still need separate verification.
