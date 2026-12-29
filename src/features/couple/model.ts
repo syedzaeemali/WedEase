@@ -1,16 +1,5 @@
-export const navigation = [
-  { icon: "⌂", name: "Dashboard" },
-  { icon: "♡", name: "Wedding Details" },
-  { icon: "♧", name: "Guests & RSVPs" },
-  { icon: "▦", name: "Events & Timeline" },
-  { icon: "◉", name: "Budget & Expenses" },
-  { icon: "♙", name: "Vendors & Services" },
-  { icon: "▤", name: "Bookings" },
-  { icon: "☑", name: "Tasks & Checklist" },
-  { icon: "▱", name: "Documents" },
-] as const;
+export { formatMoney } from "../../lib/money.ts";
 
-export type WorkspaceSection = (typeof navigation)[number]["name"];
 export type GuestStatus = "Pending" | "Confirmed" | "Declined";
 export type MealPreference = "standard" | "vegetarian" | "vegan" | "halal";
 
@@ -71,10 +60,6 @@ export type CoupleWorkspaceState = {
 };
 export type WeddingEventInput = Omit<WeddingEvent, "id">;
 
-export function formatMoney(amount: number): string {
-  return `Rs. ${amount.toLocaleString("en-PK")}`;
-}
-
 export function getTaskProgress(tasks: Task[]): { completed: number; percent: number } {
   const completed = tasks.filter((task) => task.done).length;
   return { completed, percent: tasks.length ? Math.round((completed / tasks.length) * 100) : 0 };
@@ -98,14 +83,6 @@ export function getGuestCounts(guests: Guest[]): { confirmed: number; pending: n
 
 export function getTotalExpenses(expenses: Expense[]): number {
   return expenses.reduce((total, expense) => total + expense.amount, 0);
-}
-
-export function getBudgetCategories(expenses: Expense[]) {
-  return expenses.map((expense) => ({
-    ...expense,
-    remaining: expense.budget - expense.amount,
-    isOverBudget: expense.amount > expense.budget,
-  }));
 }
 
 export function getBudgetUsage(spent: number, budget: number): number {

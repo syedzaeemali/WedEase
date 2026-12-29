@@ -1,0 +1,14 @@
+{
+  "profile": { "weddingName": "", "coupleNames": "", "date": "", "venue": "", "city": "" },
+  "budget": 0,
+  "tasks": [],
+  "events": [],
+  "guests": [],
+  "expenses": [
+    { "id": "expense-venue", "name": "Venue", "amount": 0, "budget": 0, "color": "#8951A3" },
+    { "id": "expense-catering", "name": "Catering", "amount": 0, "budget": 0, "color": "#D8AE6B" },
+    { "id": "expense-decoration", "name": "Decoration", "amount": 0, "budget": 0, "color": "#C27CB7" },
+    { "id": "expense-photography", "name": "Photography", "amount": 0, "budget": 0, "color": "#8EAF88" },
+    { "id": "expense-other", "name": "Others", "amount": 0, "budget": 0, "color": "#D6B9A2" }
+  ]
+}

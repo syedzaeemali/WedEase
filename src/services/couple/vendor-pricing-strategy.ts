@@ -1,52 +1,50 @@
-import type { Vendor, VendorPricingModel } from "../../features/couple/vendor-model";
+import type { PricingUnit, VendorService } from "../../features/vendor/model.ts";
 
-export type VendorPricingContext = { guestCount: number; eventDate: string; };
+export type PricingContext = { guestCount: number; hours: number };
+export type ServiceQuote = { quantity: number; amount: number };
 
 export interface VendorPricingStrategy {
-  readonly pricingModel: VendorPricingModel;
-  calculateBase(vendor: Vendor, context: VendorPricingContext): number;
+  readonly unit: PricingUnit;
+  getQuantity(context: PricingContext): number;
 }
 
 class FlatRateStrategy implements VendorPricingStrategy {
-  readonly pricingModel = "flat" as const;
-  calculateBase(vendor: Vendor): number {
-    return vendor.basePrice;
+  readonly unit = "per event" as const;
+  getQuantity(): number {
+    return 1;
   }
 }
 
 class PerGuestStrategy implements VendorPricingStrategy {
-  readonly pricingModel = "perGuest" as const;
-  calculateBase(vendor: Vendor, context: VendorPricingContext): number {
-    return vendor.basePrice * context.guestCount;
+  readonly unit = "per guest" as const;
+  getQuantity(context: PricingContext): number {
+    return context.guestCount;
   }
 }
 
 class PerHourStrategy implements VendorPricingStrategy {
-  readonly pricingModel = "perHour" as const;
-  calculateBase(vendor: Vendor): number {
-    return vendor.basePrice * vendor.minimumHours;
+  readonly unit = "per hour" as const;
+  getQuantity(context: PricingContext): number {
+    return context.hours;
   }
 }
 
+/** Strategy: a new pricing unit needs a new strategy class, not another branch in search or booking code. */
 export class VendorPricingStrategyRegistry {
-  private readonly strategies: Map<VendorPricingModel, VendorPricingStrategy>;
+  private readonly strategies: Map<PricingUnit, VendorPricingStrategy>;
 
   constructor(strategies: VendorPricingStrategy[] = [
     new FlatRateStrategy(),
     new PerGuestStrategy(),
     new PerHourStrategy(),
   ]) {
-    this.strategies = new Map(strategies.map((strategy) => [strategy.pricingModel, strategy]));
+    this.strategies = new Map(strategies.map((strategy) => [strategy.unit, strategy]));
   }
 
-  estimate(vendor: Vendor, context: VendorPricingContext): { amount: number; hasPeakSurcharge: boolean } {
-    const strategy = this.strategies.get(vendor.pricingModel);
-    if (!strategy) throw new Error(`No pricing rule is registered for ${vendor.pricingModel}.`);
-    const base = strategy.calculateBase(vendor, context);
-    const hasPeakSurcharge = vendor.peakDates.includes(context.eventDate);
-    const amount = hasPeakSurcharge
-      ? Math.round(base * (1 + vendor.peakSeasonSurchargePercent / 100))
-      : base;
-    return { amount, hasPeakSurcharge };
+  quote(service: VendorService, context: PricingContext): ServiceQuote {
+    const strategy = this.strategies.get(service.unit);
+    if (!strategy) throw new Error(`No pricing rule is registered for ${service.unit}.`);
+    const quantity = strategy.getQuantity(context);
+    return { quantity, amount: service.startingPrice * quantity };
   }
 }

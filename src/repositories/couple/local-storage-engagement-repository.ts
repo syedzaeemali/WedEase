@@ -48,15 +48,18 @@ function isEngagementState(value: unknown): value is CoupleEngagementState {
 export class LocalStorageCoupleEngagementRepository implements CoupleEngagementRepository {
   private readonly seed: CoupleEngagementState;
   private readonly getStorage: StorageProvider;
+  private readonly storageKey: string;
 
-  constructor(seed: CoupleEngagementState, getStorage: StorageProvider = () => window.localStorage) {
+  constructor(seed: CoupleEngagementState, getStorage: StorageProvider = () => window.localStorage, ownerId?: string) {
     this.seed = seed;
     this.getStorage = getStorage;
+    // Each couple has a separate record, the same as the planning workspace.
+    this.storageKey = ownerId ? `${COUPLE_ENGAGEMENT_STORAGE_KEY}.${ownerId}` : COUPLE_ENGAGEMENT_STORAGE_KEY;
   }
 
   async load(): Promise<CoupleEngagementState> {
     try {
-      const serialized = this.getStorage().getItem(COUPLE_ENGAGEMENT_STORAGE_KEY);
+      const serialized = this.getStorage().getItem(this.storageKey);
       if (serialized === null) return structuredClone(this.seed);
       const parsed: unknown = JSON.parse(serialized);
       if (!isEngagementState(parsed)) throw new EngagementStorageError("Saved package and complaint data has an unsupported shape.");
@@ -69,7 +72,7 @@ export class LocalStorageCoupleEngagementRepository implements CoupleEngagementR
 
   async save(state: CoupleEngagementState): Promise<void> {
     try {
-      this.getStorage().setItem(COUPLE_ENGAGEMENT_STORAGE_KEY, JSON.stringify(state));
+      this.getStorage().setItem(this.storageKey, JSON.stringify(state));
     } catch (error) {
       throw new EngagementStorageError("Package and complaint data could not be saved in this browser.", { cause: error });
     }

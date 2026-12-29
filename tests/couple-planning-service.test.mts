@@ -244,3 +244,26 @@ test("event task factory creates date-offset tasks and rejects reapplying a temp
   assert.deepEqual(created[1].dependencyIds, [created[0].id]);
   await assert.rejects(service.applyTaskTemplate("event-wedding", [template]), /already has tasks from a template/);
 });
+
+test("deleting an event removes its meals and keeps its tasks as general tasks", async () => {
+  const { service } = makeService();
+  await service.saveGuest(makeGuest());
+  await service.addTask("Confirm menu", { eventId: "event-wedding" });
+  const workspace = await service.deleteEvent("event-wedding");
+  assert.deepEqual(workspace.guests[0].mealPreferences, []);
+  assert.equal(workspace.tasks[0].eventId, null);
+  await service.saveGuest({ ...workspace.guests[0], name: "Still editable" }, workspace.guests[0].id);
+});
+
+test("two couples in one browser have separate workspaces", async () => {
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value); },
+  };
+  const first = new LocalStorageCoupleWorkspaceRepository(makeWorkspace(), () => storage, "couple-1");
+  const second = new LocalStorageCoupleWorkspaceRepository(makeWorkspace(), () => storage, "couple-2");
+  await first.save({ ...(await first.load()), budget: 5 });
+  assert.equal((await first.load()).budget, 5);
+  assert.equal((await second.load()).budget, 1000000);
+});

@@ -80,15 +80,18 @@ function normalizeWorkspaceState(value: CoupleWorkspaceState, seed: CoupleWorksp
 export class LocalStorageCoupleWorkspaceRepository implements CoupleWorkspaceRepository {
   private readonly seed: CoupleWorkspaceState;
   private readonly getStorage: StorageProvider;
+  private readonly storageKey: string;
 
-  constructor(seed: CoupleWorkspaceState, getStorage: StorageProvider = () => window.localStorage) {
+  constructor(seed: CoupleWorkspaceState, getStorage: StorageProvider = () => window.localStorage, ownerId?: string) {
     this.seed = seed;
     this.getStorage = getStorage;
+    // Each couple has a separate record, so one account never reads another account's plan.
+    this.storageKey = ownerId ? `${COUPLE_WORKSPACE_STORAGE_KEY}.${ownerId}` : COUPLE_WORKSPACE_STORAGE_KEY;
   }
 
   async load(): Promise<CoupleWorkspaceState> {
     try {
-      const serialized = this.getStorage().getItem(COUPLE_WORKSPACE_STORAGE_KEY);
+      const serialized = this.getStorage().getItem(this.storageKey);
       if (serialized === null) return structuredClone(this.seed);
       const parsed: unknown = JSON.parse(serialized);
       if (!isWorkspaceState(parsed)) throw new WorkspaceStorageError("Saved wedding data has an unsupported shape.");
@@ -101,7 +104,7 @@ export class LocalStorageCoupleWorkspaceRepository implements CoupleWorkspaceRep
 
   async save(workspace: CoupleWorkspaceState): Promise<void> {
     try {
-      this.getStorage().setItem(COUPLE_WORKSPACE_STORAGE_KEY, JSON.stringify(workspace));
+      this.getStorage().setItem(this.storageKey, JSON.stringify(workspace));
     } catch (error) {
       throw new WorkspaceStorageError("Wedding data could not be saved in this browser.", { cause: error });
     }

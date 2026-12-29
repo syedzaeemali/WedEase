@@ -128,7 +128,10 @@ export class CouplePlanningService {
         ...guest,
         eventIds: guest.eventIds.filter((id) => id !== eventId),
         tableAssignments: guest.tableAssignments.filter((assignment) => assignment.eventId !== eventId),
+        mealPreferences: guest.mealPreferences.filter((selection) => selection.eventId !== eventId),
       }));
+      // Tasks may still matter to the couple, so they stay as general tasks.
+      workspace.tasks = workspace.tasks.map((task) => task.eventId === eventId ? { ...task, eventId: null } : task);
     });
   }
 
@@ -274,13 +277,6 @@ export class CouplePlanningService {
 
   async startTask(taskId: string): Promise<CoupleWorkspaceState> {
     return this.transitionTask(taskId, "start");
-  }
-
-  async toggleTask(taskId: string): Promise<CoupleWorkspaceState> {
-    const workspace = await this.repository.load();
-    const task = workspace.tasks.find((item) => item.id === taskId);
-    if (!task) throw new PlanningValidationError("The task no longer exists.");
-    return this.transitionTask(taskId, task.done ? "reopen" : "complete");
   }
 
   async deleteTask(taskId: string): Promise<CoupleWorkspaceState> {

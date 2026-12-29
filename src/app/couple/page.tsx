@@ -1,5 +1,5 @@
-import CouplePortal from "../../features/couple/couple-portal";
+import { CoupleDashboard } from "@/features/couple/components/couple-dashboard";
 
-export default function CouplePage() {
-  return <CouplePortal />;
+export default function CoupleDashboardPage() {
+  return <CoupleDashboard />;
 }

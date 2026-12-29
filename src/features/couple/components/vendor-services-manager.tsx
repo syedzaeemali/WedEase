@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Panel } from "@/components/ui/panel";
-import { formatMoney, type WeddingEvent } from "../model";
+import { formatMoney } from "@/lib/money";
 import {
   getBundlePriceSummary,
   type BundlePackage,
@@ -10,15 +10,11 @@ import {
   type ComplaintCategory,
   type VendorComplaintInput,
 } from "../engagement-model";
-import { VendorDirectory } from "./vendor-directory";
-import type { VendorListing, VendorSearchFilters } from "../vendor-model";
 
 type VendorServicesManagerProps = {
   bundles: BundlePackage[];
   engagement: CoupleEngagementState;
-  events: WeddingEvent[];
   isBusy: boolean;
-  onSearchVendors: (filters: VendorSearchFilters) => Promise<VendorListing[]>;
   onSelectBundle: (bundleId: string | null) => Promise<boolean>;
   onFileComplaint: (input: VendorComplaintInput) => Promise<boolean>;
 };
@@ -41,9 +37,7 @@ const blankComplaint: VendorComplaintInput = {
 export function VendorServicesManager({
   bundles,
   engagement,
-  events,
   isBusy,
-  onSearchVendors,
   onSelectBundle,
   onFileComplaint,
 }: VendorServicesManagerProps) {
@@ -62,7 +56,6 @@ export function VendorServicesManager({
 
   return (
     <div className="space-y-6">
-      <VendorDirectory events={events} onSearch={onSearchVendors} />
       <Panel title="Bundled packages">
         <p className="mb-5 text-sm text-gray-600">
           Compare sample service bundles and their discount. Choosing a package records your preference; it does not send a booking request.

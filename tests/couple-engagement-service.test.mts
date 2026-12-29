@@ -126,3 +126,19 @@ test("engagement repository reports malformed saved JSON", async () => {
   );
   await assert.rejects(repository.load(), EngagementStorageError);
 });
+
+test("each couple keeps a separate package and complaint record", async () => {
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value); },
+  };
+  const seed = { selectedPackageId: null, complaints: [] };
+  const first = new LocalStorageCoupleEngagementRepository(seed, () => storage, "couple-one");
+  const second = new LocalStorageCoupleEngagementRepository(seed, () => storage, "couple-two");
+
+  await first.save({ selectedPackageId: "essential-celebration", complaints: [] });
+
+  assert.equal((await first.load()).selectedPackageId, "essential-celebration");
+  assert.equal((await second.load()).selectedPackageId, null);
+});

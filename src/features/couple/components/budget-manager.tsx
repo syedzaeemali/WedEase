@@ -48,7 +48,7 @@ function CategoryBudgetRow({
         </p>
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <form key={`${expense.id}-${expense.amount}-${expense.budget}`} onSubmit={(event) => void saveCategoryBudget(event)} className="flex items-end gap-2">
+        <form onSubmit={(event) => void saveCategoryBudget(event)} className="flex items-end gap-2">
           <label className="grid min-w-0 flex-1 gap-1 text-xs font-semibold text-gray-600">
             Category budget (Rs.)
             <input
@@ -64,7 +64,7 @@ function CategoryBudgetRow({
           </label>
           <button disabled={isBusy} className="rounded-lg border border-[#B68AD0] px-3 py-2 text-xs font-semibold text-[#51265F] disabled:opacity-50">Save</button>
         </form>
-        <form key={`${expense.id}-${expense.amount}-${expense.budget}-spend`} onSubmit={(event) => void saveSpend(event)} className="flex items-end gap-2">
+        <form onSubmit={(event) => void saveSpend(event)} className="flex items-end gap-2">
           <label className="grid min-w-0 flex-1 gap-1 text-xs font-semibold text-gray-600">
             Recorded spend (Rs.)
             <input
@@ -85,6 +85,26 @@ function CategoryBudgetRow({
   );
 }
 
+function TotalBudgetForm({ budget, isBusy, onUpdateBudget }: Pick<BudgetManagerProps, "budget" | "isBusy" | "onUpdateBudget">) {
+  const [budgetDraft, setBudgetDraft] = useState(String(budget));
+
+  async function saveTotalBudget(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await onUpdateBudget(Number(budgetDraft));
+  }
+
+  return (
+    <form onSubmit={(event) => void saveTotalBudget(event)} className="mt-5 flex flex-wrap items-end gap-3">
+      <label className="grid gap-1 text-sm font-semibold">
+        Set total wedding budget (Rs.)
+        <input type="number" min={0} step={1} required value={budgetDraft} onChange={(event) => setBudgetDraft(event.target.value)} className="w-60 rounded-xl border border-[#E5D8ED] p-3" />
+      </label>
+      <button disabled={isBusy} className="rounded-xl bg-[#51265F] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">Save total</button>
+      <p className="basis-full text-xs text-gray-500">Saving a new total keeps category allocations in proportion.</p>
+    </form>
+  );
+}
+
 export function BudgetManager({
   budget,
   spent,
@@ -94,13 +114,7 @@ export function BudgetManager({
   onUpdateExpense,
   onUpdateExpenseBudget,
 }: BudgetManagerProps) {
-  const [budgetDraft, setBudgetDraft] = useState(String(budget));
   const remaining = budget - spent;
-
-  async function saveTotalBudget(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    await onUpdateBudget(Number(budgetDraft));
-  }
 
   return (
     <div className="space-y-6">
@@ -114,14 +128,7 @@ export function BudgetManager({
           </div>
         </div>
         {remaining < 0 && <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-medium text-rose-800">Recorded expenses exceed the wedding budget by {formatMoney(Math.abs(remaining))}.</p>}
-        <form key={budget} onSubmit={(event) => void saveTotalBudget(event)} className="mt-5 flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-sm font-semibold">
-            Set total wedding budget (Rs.)
-            <input type="number" min={0} step={1} required value={budgetDraft} onChange={(event) => setBudgetDraft(event.target.value)} className="w-60 rounded-xl border border-[#E5D8ED] p-3" />
-          </label>
-          <button disabled={isBusy} className="rounded-xl bg-[#51265F] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">Save total</button>
-          <p className="basis-full text-xs text-gray-500">Saving a new total keeps category allocations in proportion.</p>
-        </form>
+        <TotalBudgetForm key={budget} budget={budget} isBusy={isBusy} onUpdateBudget={onUpdateBudget} />
       </Panel>
 
       <Panel title="Category allocations and expenses">
@@ -129,7 +136,8 @@ export function BudgetManager({
         <div className="space-y-3">
           {expenses.map((expense) => (
             <CategoryBudgetRow
-              key={expense.id}
+              // Remounts the row when its saved values change, so the inputs never show old amounts.
+              key={`${expense.id}-${expense.amount}-${expense.budget}`}
               expense={expense}
               isBusy={isBusy}
               onUpdateExpense={onUpdateExpense}

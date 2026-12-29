@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Panel } from "@/components/ui/panel";
 import { getTaskStatus, type Task, type TaskDetails, type WeddingEvent } from "../model";
+import { daysBetween, describeDueDate, localToday } from "@/lib/dates";
 import type { TaskTemplate } from "@/services/couple/task-template-factory";
 import type { TaskAction } from "@/services/couple/task-lifecycle";
 
@@ -19,12 +20,6 @@ type TaskManagerProps = {
 
 const blankTask = { title: "", eventId: "", deadline: "", dependencyIds: [] as string[] };
 
-function dateDifference(deadline: string, today: string) {
-  const due = new Date(`${deadline}T00:00:00.000Z`).valueOf();
-  const now = new Date(`${today}T00:00:00.000Z`).valueOf();
-  return Math.round((due - now) / 86_400_000);
-}
-
 export function TaskManager({
   tasks,
   events,
@@ -37,10 +32,13 @@ export function TaskManager({
 }: TaskManagerProps) {
   const [draft, setDraft] = useState(blankTask);
   const [templateEventId, setTemplateEventId] = useState("");
-  const today = new Date().toISOString().slice(0, 10);
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const visibleTasks = tasks.filter((task) => task.title.toLowerCase().includes(query));
+  const today = localToday();
   const reminders = useMemo(() => tasks
     .filter((task) => !task.done && task.deadline)
-    .map((task) => ({ task, days: dateDifference(task.deadline!, today) }))
+    .map((task) => ({ task, days: daysBetween(today, task.deadline!) }))
     .filter(({ days }) => days <= 7)
     .sort((left, right) => left.days - right.days), [tasks, today]);
 
@@ -71,10 +69,10 @@ export function TaskManager({
         <section aria-label="Task reminders" className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <h3 className="font-bold text-amber-950">Task reminders</h3>
           <ul className="mt-2 space-y-1 text-sm text-amber-900">
-            {reminders.slice(0, 5).map(({ task, days }) => (
+            {reminders.slice(0, 5).map(({ task }) => (
               <li key={task.id}>
                 <b>{task.title}</b>{" — "}
-                {days < 0 ? `${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"} overdue` : days === 0 ? "due today" : `due in ${days} day${days === 1 ? "" : "s"}`}
+                {describeDueDate(task.deadline!, today)}
               </li>
             ))}
           </ul>
@@ -139,9 +137,10 @@ export function TaskManager({
 
       <Panel title="Wedding checklist">
         <p className="mb-4 text-sm text-gray-600">Tasks stay blocked until their prerequisite tasks are complete.</p>
-        {tasks.length === 0 ? <p className="text-sm text-gray-500">No tasks yet. Add one or apply an event template.</p> : (
+        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search tasks" placeholder="Search tasks…" className="mb-4 w-full rounded-xl border border-[#E5D8ED] bg-white px-4 py-3 text-sm sm:w-72" />
+        {tasks.length === 0 ? <p className="text-sm text-gray-500">No tasks yet. Add one or apply an event template.</p> : visibleTasks.length === 0 ? <p className="text-sm text-gray-500">No tasks match your search.</p> : (
           <ul className="space-y-3">
-            {tasks.map((task) => {
+            {visibleTasks.map((task) => {
               const status = getTaskStatus(task, tasks);
               const event = events.find((item) => item.id === task.eventId);
               const dependencies = (task.dependencyIds ?? []).map((id) => tasks.find((item) => item.id === id)?.title).filter(Boolean);
@@ -150,7 +149,7 @@ export function TaskManager({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className={`font-semibold ${task.done ? "text-gray-400 line-through" : "text-[#30243A]"}`}>{task.title}</h4>
+                        <h4 className={`font-semibold ${task.done ? "text-gray-600 line-through" : "text-[#30243A]"}`}>{task.title}</h4>
                         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status === "Blocked" ? "bg-rose-100 text-rose-800" : status === "Done" ? "bg-emerald-100 text-emerald-800" : status === "In Progress" ? "bg-blue-100 text-blue-800" : "bg-gray-100 text-gray-700"}`}>{status}</span>
                       </div>
                       <p className="mt-1 text-xs text-gray-500">{event ? `${event.name} · ` : "General task · "}{task.deadline ? `Due ${task.deadline}` : "No deadline"}</p>

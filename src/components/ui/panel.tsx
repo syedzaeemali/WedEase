@@ -4,8 +4,8 @@ type PanelProps = { title: string; children: ReactNode; className?: string };
 
 export function Panel({ title, children, className = "" }: PanelProps) {
   return (
-    <section className={`rounded-2xl border border-[#E9DDEF] bg-white p-5 shadow-sm ${className}`}>
-      <h3 className="mb-5 text-xl font-bold text-[#51265F]">{title}</h3>
+    <section className={`rounded-2xl border border-line bg-white p-5 shadow-sm ${className}`}>
+      <h2 className="mb-5 text-xl font-bold text-brand">{title}</h2>
       {children}
     </section>
   );
@@ -19,9 +19,9 @@ export function MetricCard({ label, value, icon, tone }: MetricCardProps) {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm text-gray-600">{label}</p>
-          <p className="mt-2 text-xl font-bold text-[#51265F]">{value}</p>
+          <p className="mt-2 text-xl font-bold text-brand">{value}</p>
         </div>
-        <span aria-hidden="true" className="text-3xl text-[#8951A3]">{icon}</span>
+        <span aria-hidden="true" className="text-3xl text-brand-accent">{icon}</span>
       </div>
     </article>
   );
