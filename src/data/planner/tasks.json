@@ -1,0 +1,5 @@
+[
+  {"id":"task-demo-1","plannerId":"user-planner-sana","clientId":"client-demo-1","eventId":null,"title":"Hold first planning meeting","description":"Agree the budget and guest numbers.","dueDate":"2026-12-18","priority":"high","status":"to do"},
+  {"id":"task-demo-2","plannerId":"user-planner-sana","clientId":"client-demo-1","eventId":"event-demo-1","title":"Confirm stage decor","description":"Check the vendor's reply to the booking request.","dueDate":"2027-01-20","priority":"medium","status":"in progress"},
+  {"id":"task-demo-3","plannerId":"user-planner-sana","clientId":"client-demo-1","eventId":"event-demo-2","title":"Draft wedding day run sheet","description":"","dueDate":"2027-04-10","priority":"low","status":"to do"}
+]
