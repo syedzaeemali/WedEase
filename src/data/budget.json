@@ -1,0 +1,16 @@
+[
+  {"id": "budget-ayesha-0", "weddingId": "wedding-ayesha", "name": "Venue", "amount": 650000},
+  {"id": "budget-ayesha-1", "weddingId": "wedding-ayesha", "name": "Catering", "amount": 500000},
+  {"id": "budget-ayesha-2", "weddingId": "wedding-ayesha", "name": "Decoration", "amount": 450000},
+  {"id": "budget-ayesha-3", "weddingId": "wedding-ayesha", "name": "Photography", "amount": 250000},
+  {"id": "budget-ayesha-4", "weddingId": "wedding-ayesha", "name": "Makeup & Styling", "amount": 100000},
+  {"id": "budget-ayesha-5", "weddingId": "wedding-ayesha", "name": "Music & Entertainment", "amount": 100000},
+  {"id": "budget-ayesha-6", "weddingId": "wedding-ayesha", "name": "Other", "amount": 150000},
+  {"id": "budget-hina-0", "weddingId": "wedding-hina", "name": "Venue", "amount": 0},
+  {"id": "budget-hina-1", "weddingId": "wedding-hina", "name": "Catering", "amount": 0},
+  {"id": "budget-hina-2", "weddingId": "wedding-hina", "name": "Decoration", "amount": 0},
+  {"id": "budget-hina-3", "weddingId": "wedding-hina", "name": "Photography", "amount": 0},
+  {"id": "budget-hina-4", "weddingId": "wedding-hina", "name": "Makeup & Styling", "amount": 0},
+  {"id": "budget-hina-5", "weddingId": "wedding-hina", "name": "Music & Entertainment", "amount": 0},
+  {"id": "budget-hina-6", "weddingId": "wedding-hina", "name": "Other", "amount": 0}
+]

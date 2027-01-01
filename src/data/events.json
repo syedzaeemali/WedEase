@@ -1,0 +1,6 @@
+[
+  {"id": "event-engagement", "weddingId": "wedding-ayesha", "name": "Engagement", "date": "2027-03-10", "startTime": "18:00", "endTime": "22:00", "venue": "Garden Marquee", "city": "Lahore", "guestCapacity": 80, "budget": 300000, "status": "planning"},
+  {"id": "event-mehndi", "weddingId": "wedding-ayesha", "name": "Mehndi", "date": "2027-04-26", "startTime": "19:00", "endTime": "23:00", "venue": "Garden Marquee", "city": "Lahore", "guestCapacity": 120, "budget": 500000, "status": "planning"},
+  {"id": "event-wedding", "weddingId": "wedding-ayesha", "name": "Wedding", "date": "2027-04-27", "startTime": "18:00", "endTime": "23:00", "venue": "Garden Marquee", "city": "Lahore", "guestCapacity": 150, "budget": 800000, "status": "confirmed"},
+  {"id": "event-reception", "weddingId": "wedding-ayesha", "name": "Reception", "date": "2027-04-28", "startTime": "18:00", "endTime": "22:00", "venue": "Garden Marquee", "city": "Lahore", "guestCapacity": 150, "budget": 400000, "status": "planning"}
+]

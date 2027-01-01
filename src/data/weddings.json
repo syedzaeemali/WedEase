@@ -1,0 +1,4 @@
+[
+  {"id": "wedding-ayesha", "coupleId": "user-couple-ayesha", "plannerId": "user-planner-sana", "requestedPlannerId": null, "weddingName": "Ayesha & Ali's Wedding", "coupleNames": "Ayesha & Ali", "date": "2027-04-27", "venue": "Garden Marquee", "city": "Lahore", "requirements": "Garden venue, evening events and a vegetarian menu."},
+  {"id": "wedding-hina", "coupleId": "user-couple-hina", "plannerId": null, "requestedPlannerId": null, "weddingName": "", "coupleNames": "Hina & Omar", "date": "", "venue": "", "city": "", "requirements": ""}
+]

@@ -1,0 +1,12 @@
+[
+  {"id": "guest-1", "weddingId": "wedding-ayesha", "name": "Bilal Ahmed", "status": "Confirmed", "attendance": [{"eventId": "event-wedding", "meal": "standard", "tableNumber": 1}, {"eventId": "event-mehndi", "meal": "standard", "tableNumber": null}, {"eventId": "event-reception", "meal": "standard", "tableNumber": 1}]},
+  {"id": "guest-2", "weddingId": "wedding-ayesha", "name": "Sara Khan", "status": "Confirmed", "attendance": [{"eventId": "event-wedding", "meal": "vegetarian", "tableNumber": 1}, {"eventId": "event-reception", "meal": "vegetarian", "tableNumber": 1}]},
+  {"id": "guest-3", "weddingId": "wedding-ayesha", "name": "Usman Tariq", "status": "Confirmed", "attendance": [{"eventId": "event-wedding", "meal": "standard", "tableNumber": 1}, {"eventId": "event-mehndi", "meal": "standard", "tableNumber": null}, {"eventId": "event-reception", "meal": "standard", "tableNumber": 1}]},
+  {"id": "guest-4", "weddingId": "wedding-ayesha", "name": "Maryam Noor", "status": "Pending", "attendance": [{"eventId": "event-wedding", "meal": "standard", "tableNumber": 1}]},
+  {"id": "guest-5", "weddingId": "wedding-ayesha", "name": "Hamza Iqbal", "status": "Confirmed", "attendance": [{"eventId": "event-wedding", "meal": "halal", "tableNumber": 1}, {"eventId": "event-mehndi", "meal": "halal", "tableNumber": null}]},
+  {"id": "guest-6", "weddingId": "wedding-ayesha", "name": "Zainab Ali", "status": "Declined", "attendance": [{"eventId": "event-wedding", "meal": "standard", "tableNumber": 2}]},
+  {"id": "guest-7", "weddingId": "wedding-ayesha", "name": "Fahad Malik", "status": "Confirmed", "attendance": [{"eventId": "event-wedding", "meal": "vegan", "tableNumber": 2}, {"eventId": "event-mehndi", "meal": "vegan", "tableNumber": null}]},
+  {"id": "guest-8", "weddingId": "wedding-ayesha", "name": "Amna Raza", "status": "Pending", "attendance": [{"eventId": "event-wedding", "meal": "standard", "tableNumber": 2}]},
+  {"id": "guest-9", "weddingId": "wedding-ayesha", "name": "Daniyal Shah", "status": "Confirmed", "attendance": [{"eventId": "event-wedding", "meal": "standard", "tableNumber": 2}, {"eventId": "event-mehndi", "meal": "standard", "tableNumber": null}]},
+  {"id": "guest-10", "weddingId": "wedding-ayesha", "name": "Hira Saeed", "status": "Confirmed", "attendance": [{"eventId": "event-wedding", "meal": "vegetarian", "tableNumber": 2}]}
+]

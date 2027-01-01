@@ -1,0 +1,3 @@
+[
+  {"id": "complaint-demo-1", "coupleId": "user-couple-hina", "coupleName": "Hina & Omar", "vendorId": "wildflower-decor", "vendorName": "Wildflower Event Decor", "bookingId": "booking-demo-2", "category": "Communication", "details": "The team arrived two hours late and did not answer our calls.", "status": "Open", "adminResponse": null, "vendorReply": null, "createdAt": "2026-12-17T10:00:00.000Z"}
+]

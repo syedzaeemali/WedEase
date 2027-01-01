@@ -1,0 +1,9 @@
+[
+  {"id": "task-event-list", "weddingId": "wedding-ayesha", "title": "Finalise event list", "eventId": null, "deadline": null, "priority": "medium", "assignee": "couple", "dependencyIds": [], "status": "Done"},
+  {"id": "task-venue", "weddingId": "wedding-ayesha", "title": "Book main venue", "eventId": "event-wedding", "deadline": "2026-12-10", "priority": "high", "assignee": "couple", "dependencyIds": [], "status": "Done"},
+  {"id": "task-guests", "weddingId": "wedding-ayesha", "title": "Prepare guest list", "eventId": null, "deadline": "2027-01-20", "priority": "high", "assignee": "couple", "dependencyIds": [], "status": "In progress"},
+  {"id": "task-catering", "weddingId": "wedding-ayesha", "title": "Confirm catering", "eventId": "event-wedding", "deadline": "2027-02-10", "priority": "high", "assignee": "couple", "dependencyIds": ["task-guests"], "status": "Open"},
+  {"id": "task-meeting", "weddingId": "wedding-ayesha", "title": "Hold first planning meeting", "eventId": null, "deadline": "2026-12-30", "priority": "high", "assignee": "planner", "dependencyIds": [], "status": "Open"},
+  {"id": "task-stage", "weddingId": "wedding-ayesha", "title": "Share stage design", "eventId": "event-mehndi", "deadline": "2027-03-20", "priority": "medium", "assignee": "wildflower-decor", "dependencyIds": [], "status": "Open"},
+  {"id": "task-runsheet", "weddingId": "wedding-ayesha", "title": "Draft wedding day run sheet", "eventId": "event-wedding", "deadline": "2027-04-10", "priority": "low", "assignee": "planner", "dependencyIds": ["task-catering"], "status": "Open"}
+]

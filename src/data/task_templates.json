@@ -1,0 +1,164 @@
+[
+  {
+    "eventType": "Engagement",
+    "tasks": [
+      {
+        "templateId": "venue-layout",
+        "title": "Confirm engagement venue layout",
+        "daysBeforeEvent": 30,
+        "dependsOnTemplateIds": []
+      },
+      {
+        "templateId": "engagement-menu",
+        "title": "Confirm engagement menu",
+        "daysBeforeEvent": 14,
+        "dependsOnTemplateIds": [
+          "venue-layout"
+        ]
+      },
+      {
+        "templateId": "engagement-final-count",
+        "title": "Send final engagement guest count",
+        "daysBeforeEvent": 7,
+        "dependsOnTemplateIds": [
+          "engagement-menu"
+        ]
+      }
+    ]
+  },
+  {
+    "eventType": "Mehndi",
+    "tasks": [
+      {
+        "templateId": "mehndi-venue",
+        "title": "Confirm Mehndi venue setup",
+        "daysBeforeEvent": 30,
+        "dependsOnTemplateIds": []
+      },
+      {
+        "templateId": "mehndi-decor",
+        "title": "Approve Mehndi decor plan",
+        "daysBeforeEvent": 14,
+        "dependsOnTemplateIds": [
+          "mehndi-venue"
+        ]
+      },
+      {
+        "templateId": "mehndi-menu",
+        "title": "Confirm Mehndi menu and meal counts",
+        "daysBeforeEvent": 7,
+        "dependsOnTemplateIds": [
+          "mehndi-venue"
+        ]
+      }
+    ]
+  },
+  {
+    "eventType": "Wedding",
+    "tasks": [
+      {
+        "templateId": "wedding-vendors",
+        "title": "Confirm wedding vendor schedule",
+        "daysBeforeEvent": 30,
+        "dependsOnTemplateIds": []
+      },
+      {
+        "templateId": "wedding-guest-count",
+        "title": "Send final wedding guest count",
+        "daysBeforeEvent": 14,
+        "dependsOnTemplateIds": [
+          "wedding-vendors"
+        ]
+      },
+      {
+        "templateId": "wedding-run-sheet",
+        "title": "Share wedding day run sheet",
+        "daysBeforeEvent": 3,
+        "dependsOnTemplateIds": [
+          "wedding-guest-count"
+        ]
+      }
+    ]
+  },
+  {
+    "eventType": "Barat",
+    "tasks": [
+      {
+        "templateId": "barat-vendors",
+        "title": "Confirm Barat vendor schedule",
+        "daysBeforeEvent": 30,
+        "dependsOnTemplateIds": []
+      },
+      {
+        "templateId": "barat-guests",
+        "title": "Send final Barat guest count",
+        "daysBeforeEvent": 14,
+        "dependsOnTemplateIds": [
+          "barat-vendors"
+        ]
+      },
+      {
+        "templateId": "barat-run-sheet",
+        "title": "Share Barat day run sheet",
+        "daysBeforeEvent": 3,
+        "dependsOnTemplateIds": [
+          "barat-guests"
+        ]
+      }
+    ]
+  },
+  {
+    "eventType": "Walima",
+    "tasks": [
+      {
+        "templateId": "walima-venue",
+        "title": "Confirm Walima seating plan",
+        "daysBeforeEvent": 21,
+        "dependsOnTemplateIds": []
+      },
+      {
+        "templateId": "walima-menu",
+        "title": "Approve Walima menu",
+        "daysBeforeEvent": 14,
+        "dependsOnTemplateIds": [
+          "walima-venue"
+        ]
+      },
+      {
+        "templateId": "walima-final-count",
+        "title": "Send final Walima guest count",
+        "daysBeforeEvent": 7,
+        "dependsOnTemplateIds": [
+          "walima-menu"
+        ]
+      }
+    ]
+  },
+  {
+    "eventType": "Reception",
+    "tasks": [
+      {
+        "templateId": "reception-venue",
+        "title": "Confirm reception venue layout",
+        "daysBeforeEvent": 30,
+        "dependsOnTemplateIds": []
+      },
+      {
+        "templateId": "reception-menu",
+        "title": "Confirm reception menu",
+        "daysBeforeEvent": 14,
+        "dependsOnTemplateIds": [
+          "reception-venue"
+        ]
+      },
+      {
+        "templateId": "reception-final-count",
+        "title": "Send final reception guest count",
+        "daysBeforeEvent": 7,
+        "dependsOnTemplateIds": [
+          "reception-menu"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+[
+  {"id": "expense-booking-demo-4", "weddingId": "wedding-ayesha", "category": "Venue", "title": "Garden Marquee: Garden marquee hire", "amount": 406000, "date": "2027-04-27", "bookingId": "booking-demo-4"},
+  {"id": "expense-booking-demo-6", "weddingId": "wedding-ayesha", "category": "Photography", "title": "Frame & Vows Studio: Event photography", "amount": 83520, "date": "2026-11-20", "bookingId": "booking-demo-6"},
+  {"id": "expense-cards", "weddingId": "wedding-ayesha", "category": "Other", "title": "Invitation cards", "amount": 45000, "date": "2026-12-15", "bookingId": null},
+  {"id": "expense-booking-demo-2", "weddingId": "wedding-hina", "category": "Decoration", "title": "Wildflower Event Decor: Table styling", "amount": 68904, "date": "2026-12-15", "bookingId": "booking-demo-2"}
+]

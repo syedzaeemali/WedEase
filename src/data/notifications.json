@@ -1,0 +1,4 @@
+[
+  {"id": "notice-demo-1", "userId": "user-couple-ayesha", "text": "Noor Catering Co. sent a quotation for Wedding dinner on 2027-04-27. It is valid until 2027-02-10.", "href": "/couple/bookings", "read": false, "createdAt": "2026-12-27T07:00:00.000Z"},
+  {"id": "notice-demo-2", "userId": "user-admin", "text": "Petals & Lights registered and is waiting for review.", "href": "/admin/vendors", "read": false, "createdAt": "2026-12-29T07:00:00.000Z"}
+]
