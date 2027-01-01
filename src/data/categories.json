@@ -1,0 +1,9 @@
+[
+  {"id": "category-venue", "name": "Venue", "active": true},
+  {"id": "category-catering", "name": "Catering", "active": true},
+  {"id": "category-decoration", "name": "Decoration", "active": true},
+  {"id": "category-photography", "name": "Photography", "active": true},
+  {"id": "category-makeup", "name": "Makeup & Styling", "active": true},
+  {"id": "category-music", "name": "Music & Entertainment", "active": true},
+  {"id": "category-other", "name": "Other", "active": true}
+]

@@ -1,0 +1,5 @@
+[
+  {"id": "bundle-essential", "name": "Essential Celebration", "tagline": "Venue, dinner and photos for one evening.", "discountPercent": 10, "items": [{"kind": "service", "serviceId": "service-garden-hall"}, {"kind": "service", "serviceId": "service-noor-dinner"}, {"kind": "service", "serviceId": "service-frame-photo"}]},
+  {"id": "bundle-mehndi", "name": "Mehndi Night", "tagline": "Stage decor and live qawwali.", "discountPercent": 5, "items": [{"kind": "service", "serviceId": "service-wildflower-stage"}, {"kind": "service", "serviceId": "service-sufi-live"}]},
+  {"id": "bundle-grand", "name": "Grand Wedding", "tagline": "Everything in Essential Celebration, plus the Mehndi Night package inside it.", "discountPercent": 5, "items": [{"kind": "bundle", "bundleId": "bundle-essential"}, {"kind": "bundle", "bundleId": "bundle-mehndi"}]}
+]

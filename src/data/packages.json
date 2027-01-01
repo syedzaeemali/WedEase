@@ -1,0 +1,7 @@
+[
+  {"id": "package-stage-basic", "vendorId": "wildflower-decor", "serviceId": "service-wildflower-stage", "name": "Basic", "description": "Sample package for a small stage.", "price": 220000, "features": ["Floral backdrop", "Couple seating"], "duration": "1 event"},
+  {"id": "package-stage-standard", "vendorId": "wildflower-decor", "serviceId": "service-wildflower-stage", "name": "Standard", "description": "Sample package with lighting.", "price": 300000, "features": ["Floral backdrop", "Couple seating", "Stage lighting"], "duration": "1 event"},
+  {"id": "package-stage-premium", "vendorId": "wildflower-decor", "serviceId": "service-wildflower-stage", "name": "Premium", "description": "Sample package with entrance decor.", "price": 450000, "features": ["Floral backdrop", "Couple seating", "Stage lighting", "Entrance walkway"], "duration": "1 event"},
+  {"id": "package-noor-classic", "vendorId": "noor-catering", "serviceId": "service-noor-dinner", "name": "Classic 150", "description": "Sample dinner package for 150 guests.", "price": 360000, "features": ["Three-course dinner", "Serving staff", "Vegetarian option"], "duration": "4 hours"},
+  {"id": "package-frame-day", "vendorId": "frame-and-vows", "serviceId": "service-frame-photo", "name": "Full day", "description": "Sample full-day coverage.", "price": 130000, "features": ["Two photographers", "Edited album"], "duration": "8 hours"}
+]
