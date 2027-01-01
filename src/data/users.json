@@ -1,0 +1,15 @@
+[
+  {"id": "user-couple-ayesha", "name": "Ayesha & Ali", "email": "couple-ayesha@wedease.example", "role": "couple", "active": true, "vendorId": null},
+  {"id": "user-couple-hina", "name": "Hina & Omar", "email": "couple-hina@wedease.example", "role": "couple", "active": true, "vendorId": null},
+  {"id": "user-planner-sana", "name": "Sana Events (Planner)", "email": "planner-sana@wedease.example", "role": "planner", "active": true, "vendorId": null},
+  {"id": "user-planner-bilal", "name": "Bilal Planning Co. (Planner)", "email": "planner-bilal@wedease.example", "role": "planner", "active": true, "vendorId": null},
+  {"id": "user-admin", "name": "WedEase Admin", "email": "admin@wedease.example", "role": "admin", "active": true, "vendorId": null},
+  {"id": "user-wildflower", "name": "Wildflower Event Decor", "email": "wildflower@wedease.example", "role": "vendor", "active": true, "vendorId": "wildflower-decor"},
+  {"id": "user-noor", "name": "Noor Catering Co.", "email": "noor@wedease.example", "role": "vendor", "active": true, "vendorId": "noor-catering"},
+  {"id": "user-garden", "name": "Garden Marquee", "email": "garden@wedease.example", "role": "vendor", "active": true, "vendorId": "garden-marquee"},
+  {"id": "user-royal", "name": "Royal Banquet Hall", "email": "royal@wedease.example", "role": "vendor", "active": true, "vendorId": "royal-banquet"},
+  {"id": "user-zayka", "name": "Zayka Caterers", "email": "zayka@wedease.example", "role": "vendor", "active": true, "vendorId": "zayka-caterers"},
+  {"id": "user-frame", "name": "Frame & Vows Studio", "email": "frame@wedease.example", "role": "vendor", "active": true, "vendorId": "frame-and-vows"},
+  {"id": "user-sufi", "name": "Sufi Sounds Live", "email": "sufi@wedease.example", "role": "vendor", "active": true, "vendorId": "sufi-sounds"},
+  {"id": "user-petals", "name": "Petals & Lights", "email": "petals@wedease.example", "role": "vendor", "active": true, "vendorId": "petals-lights"}
+]
