@@ -1,0 +1,9 @@
+[
+  {"id": "instalment-1", "bookingId": "booking-demo-4", "vendorId": "garden-marquee", "coupleId": "user-couple-ayesha", "label": "Deposit", "kind": "deposit", "amount": 101500, "dueDate": "2026-12-10", "status": "paid"},
+  {"id": "instalment-2", "bookingId": "booking-demo-4", "vendorId": "garden-marquee", "coupleId": "user-couple-ayesha", "label": "Second payment", "kind": "instalment", "amount": 152250, "dueDate": "2027-02-14", "status": "scheduled"},
+  {"id": "instalment-3", "bookingId": "booking-demo-4", "vendorId": "garden-marquee", "coupleId": "user-couple-ayesha", "label": "Final payment", "kind": "instalment", "amount": 152250, "dueDate": "2027-04-20", "status": "scheduled"},
+  {"id": "instalment-4", "bookingId": "booking-demo-2", "vendorId": "wildflower-decor", "coupleId": "user-couple-hina", "label": "Deposit", "kind": "deposit", "amount": 17226, "dueDate": "2026-11-21", "status": "paid"},
+  {"id": "instalment-5", "bookingId": "booking-demo-2", "vendorId": "wildflower-decor", "coupleId": "user-couple-hina", "label": "Final payment", "kind": "instalment", "amount": 51678, "dueDate": "2026-12-08", "status": "paid"},
+  {"id": "instalment-6", "bookingId": "booking-demo-6", "vendorId": "frame-and-vows", "coupleId": "user-couple-ayesha", "label": "Deposit", "kind": "deposit", "amount": 25056, "dueDate": "2026-10-13", "status": "paid"},
+  {"id": "instalment-7", "bookingId": "booking-demo-6", "vendorId": "frame-and-vows", "coupleId": "user-couple-ayesha", "label": "Final payment", "kind": "instalment", "amount": 58464, "dueDate": "2026-11-13", "status": "paid"}
+]

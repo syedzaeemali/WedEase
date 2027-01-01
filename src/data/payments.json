@@ -1,0 +1,7 @@
+[
+  {"id": "payment-1", "bookingId": "booking-demo-6", "vendorId": "frame-and-vows", "coupleId": "user-couple-ayesha", "kind": "payment", "amount": 25056, "at": "2026-10-12T09:00:00.000Z"},
+  {"id": "payment-2", "bookingId": "booking-demo-6", "vendorId": "frame-and-vows", "coupleId": "user-couple-ayesha", "kind": "payment", "amount": 58464, "at": "2026-11-12T09:00:00.000Z"},
+  {"id": "payment-3", "bookingId": "booking-demo-2", "vendorId": "wildflower-decor", "coupleId": "user-couple-hina", "kind": "payment", "amount": 17226, "at": "2026-11-19T09:00:00.000Z"},
+  {"id": "payment-4", "bookingId": "booking-demo-2", "vendorId": "wildflower-decor", "coupleId": "user-couple-hina", "kind": "payment", "amount": 51678, "at": "2026-12-07T09:00:00.000Z"},
+  {"id": "payment-5", "bookingId": "booking-demo-4", "vendorId": "garden-marquee", "coupleId": "user-couple-ayesha", "kind": "payment", "amount": 101500, "at": "2026-12-08T09:00:00.000Z"}
+]

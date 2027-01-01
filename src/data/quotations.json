@@ -1,0 +1,3 @@
+[
+  {"id": "quotation-demo-1", "bookingId": "booking-demo-5", "vendorId": "noor-catering", "coupleId": "user-couple-ayesha", "lines": [{"label": "Wedding dinner × 120", "amount": 300000}, {"label": "Dessert table", "amount": 30000}, {"label": "Discount (5%)", "amount": -16500}, {"label": "Tax (16%)", "amount": 50160}], "total": 363660, "note": "Includes a vegetarian menu.", "validUntil": "2027-02-10", "status": "sent", "counterAmount": null, "counterNote": null, "createdAt": "2026-12-27T07:00:00.000Z"}
+]
